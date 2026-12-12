@@ -62,6 +62,13 @@ float4 main(float2 uv: TEXCOORD0) : COLOR {
     }
     float ratio = y_sdr > 1e-6f ? max(y_out, y_sdr) / y_sdr : 1.f;
     o.rgb = vanilla_linear * ratio;
+    // Highlight Color: the unclipped colour (in display light) at the same luminance. Below SDR white it is
+    // the vanilla colour, so only clipped highlights change.
+    float3 unclipped = pow(graded, 1.1f);
+    float y_unclipped = dot(unclipped, kLumaWeights);
+    if (RENODX_TONE_MAP_HUE_CORRECTION > 0.f && y_unclipped > 1e-6f) {
+      o.rgb = lerp(o.rgb, unclipped * (dot(o.rgb, kLumaWeights) / y_unclipped), RENODX_TONE_MAP_HUE_CORRECTION);
+    }
     o.rgb = renodx::color::grade::UserColorGrading(
         o.rgb, RENODX_TONE_MAP_EXPOSURE, RENODX_TONE_MAP_HIGHLIGHTS, RENODX_TONE_MAP_SHADOWS,
         RENODX_TONE_MAP_CONTRAST, RENODX_TONE_MAP_SATURATION);

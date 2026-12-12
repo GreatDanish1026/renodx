@@ -41,6 +41,7 @@ const std::unordered_map<std::string, float> kVanillaValues = {
     {"ColorGradeShadows", 50.f},
     {"ColorGradeContrast", 50.f},
     {"ColorGradeSaturation", 50.f},
+    {"HighlightColor", 0.f},
 };
 
 renodx::utils::settings::Settings settings = {
@@ -140,6 +141,19 @@ renodx::utils::settings::Settings settings = {
         .section = "Color Grading",
         .max = 100.f,
         .parse = [](float value) { return value * 0.02f; },
+    },
+    new renodx::utils::settings::Setting{
+        .key = "HighlightColor",
+        .binding = &shader_injection.tone_map_hue_correction,
+        .default_value = 50.f,
+        .label = "Highlight Color",
+        .section = "Color Grading",
+        .tooltip = "0 keeps the colour vanilla showed in highlights, where the 8-bit image clipped each channel\n"
+                   "(orange lights turn yellow or white). 100 uses the light's unclipped colour.\n"
+                   "Only affects highlights above SDR white.",
+        .max = 100.f,
+        .is_enabled = []() { return shader_injection.tone_map_type >= 1; },
+        .parse = [](float value) { return value * 0.01f; },
     },
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
